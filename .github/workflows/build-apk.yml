@@ -38,7 +38,7 @@ jobs:
           for path in glob.glob("android/**/build.gradle*", recursive=True) + glob.glob("android/**/settings.gradle*", recursive=True):
               with open(path, "r") as f:
                   s = f.read()
-              s = s.replace("1.7.1", "1.9.24").replace("1.8.22", "1.9.24")
+              s = s.replace("1.9.240", "1.9.24").replace("1.7.1", "1.9.24").replace("1.8.22", "1.9.24").replace("1.9.240", "1.9.24")
               with open(path, "w") as f:
                   f.write(s)
           '
