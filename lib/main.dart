@@ -734,7 +734,7 @@ class ReferEarnTab extends StatefulWidget {
 
 class _ReferEarnTabState extends State<ReferEarnTab> {
   final TextEditingController _upiController = TextEditingController();
-  final String _referralLink = 'https://mizzy.app/ref/MIZZY15';
+  final String _referralLink = 'https://realtime6699.github.io/mizzy-app/';
   final int _referralCount = 0;
   final int _rewardPerReferral = 15;
   bool _withdrawSubmitted = false;
