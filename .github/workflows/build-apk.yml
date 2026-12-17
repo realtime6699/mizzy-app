@@ -36,21 +36,17 @@ jobs:
           python3 - <<'EOF'
           import os, re
 
-          targets = []
           for root, _, files in os.walk("android"):
               for fn in files:
                   if fn.endswith((".gradle", ".gradle.kts")):
-                      targets.append(os.path.join(root, fn))
-
-          for path in targets:
-              with open(path, "r", encoding="utf-8", errors="ignore") as f:
-                  content = f.read()
-              updated = re.sub(r"1\.9\.240", "1.9.24", content)
-              updated = re.sub(r"\b(1\.7\.1|1\.8\.22|1\.9\.20)\b", "1.9.24", updated)
-              if updated != content:
-                  with open(path, "w", encoding="utf-8") as f:
-                      f.write(updated)
-                  print("Updated:", path)
+                      path = os.path.join(root, fn)
+                      with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                          content = f.read()
+                      updated = re.sub(r"\b(1\.9\.240|1\.9\.24|1\.9\.20|1\.7\.1)\b", "1.8.22", content)
+                      if updated != content:
+                          with open(path, "w", encoding="utf-8") as f:
+                              f.write(updated)
+                          print("Updated:", path)
           EOF
 
       - name: Enable internet permission
