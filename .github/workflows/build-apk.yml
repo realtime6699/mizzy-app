@@ -31,6 +31,18 @@ jobs:
             flutter create --platforms=android --org com.mizzy.app --project-name mizzy .
           fi
 
+      - name: Set Kotlin 1.9.24
+        run: |
+          python3 -c '
+          import glob
+          for path in glob.glob("android/**/build.gradle*", recursive=True) + glob.glob("android/**/settings.gradle*", recursive=True):
+              with open(path, "r") as f:
+                  s = f.read()
+              s = s.replace("1.7.1", "1.9.24").replace("1.8.22", "1.9.24")
+              with open(path, "w") as f:
+                  f.write(s)
+          '
+
       - name: Enable internet permission
         run: |
           python3 -c '
