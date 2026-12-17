@@ -31,14 +31,15 @@ jobs:
             flutter create --platforms=android --org com.mizzy.app --project-name mizzy .
           fi
 
-      - name: Set Kotlin 1.9.24
+      - name: Fix Kotlin version in Gradle files
         run: |
           python3 -c '
-          import glob
+          import glob, re
           for path in glob.glob("android/**/build.gradle*", recursive=True) + glob.glob("android/**/settings.gradle*", recursive=True):
               with open(path, "r") as f:
                   s = f.read()
-              s = s.replace("1.9.240", "1.9.24").replace("1.7.1", "1.9.24").replace("1.8.22", "1.9.24").replace("1.9.20", "1.9.24")
+              s = re.sub(r"1\.9\.240", "1.9.24", s)
+              s = re.sub(r"1\.7\.1|1\.8\.22|1\.9\.20", "1.9.24", s)
               with open(path, "w") as f:
                   f.write(s)
           '
