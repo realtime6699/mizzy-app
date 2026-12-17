@@ -622,7 +622,7 @@ class _AppUnlockScreenState extends State<AppUnlockScreen> {
                   size: 22,
                 ),
                 label: Text(
-                  _isUnlocked ? 'Download on Play Store' : 'Download Locked',
+                  _isUnlocked ? 'Download' : 'Download Locked',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
