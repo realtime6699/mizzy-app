@@ -1,0 +1,57 @@
+name: Build Mizzy APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+
+      - name: Create Android project if missing
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create --platforms=android --org com.mizzy.app --project-name mizzy .
+          fi
+
+      - name: Enable internet permission
+        run: |
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r") as f:
+              data = f.read()
+          perm = "<uses-permission android:name=\"android.permission.INTERNET\"/>\n"
+          if perm.strip() not in data:
+              data = data.replace("<application", perm + "    <application", 1)
+          with open(p, "w") as f:
+              f.write(data)
+          '
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mizzy-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
