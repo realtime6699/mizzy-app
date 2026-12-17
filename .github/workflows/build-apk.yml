@@ -33,29 +33,38 @@ jobs:
 
       - name: Fix Kotlin version in Gradle files
         run: |
-          python3 -c '
-          import glob, re
-          for path in glob.glob("android/**/build.gradle*", recursive=True) + glob.glob("android/**/settings.gradle*", recursive=True):
-              with open(path, "r") as f:
-                  s = f.read()
-              s = re.sub(r"1\.9\.240", "1.9.24", s)
-              s = re.sub(r"1\.7\.1|1\.8\.22|1\.9\.20", "1.9.24", s)
-              with open(path, "w") as f:
-                  f.write(s)
-          '
+          python3 - <<'EOF'
+          import os, re
+
+          targets = []
+          for root, _, files in os.walk("android"):
+              for fn in files:
+                  if fn.endswith((".gradle", ".gradle.kts")):
+                      targets.append(os.path.join(root, fn))
+
+          for path in targets:
+              with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                  content = f.read()
+              updated = re.sub(r"1\.9\.240", "1.9.24", content)
+              updated = re.sub(r"\b(1\.7\.1|1\.8\.22|1\.9\.20)\b", "1.9.24", updated)
+              if updated != content:
+                  with open(path, "w", encoding="utf-8") as f:
+                      f.write(updated)
+                  print("Updated:", path)
+          EOF
 
       - name: Enable internet permission
         run: |
-          python3 -c '
+          python3 - <<'EOF'
           p = "android/app/src/main/AndroidManifest.xml"
-          with open(p, "r") as f:
+          with open(p, "r", encoding="utf-8") as f:
               data = f.read()
-          perm = "    <uses-permission android:name=\"android.permission.INTERNET\"/>\n"
-          if perm.strip() not in data:
+          perm = '    <uses-permission android:name="android.permission.INTERNET"/>\n'
+          if "android.permission.INTERNET" not in data:
               data = data.replace("<application", perm + "    <application", 1)
-          with open(p, "w") as f:
-              f.write(data)
-          '
+              with open(p, "w", encoding="utf-8") as f:
+                  f.write(data)
+          EOF
 
       - name: Install dependencies
         run: flutter pub get
@@ -63,14 +72,15 @@ jobs:
       - name: Apply Mizzy logo to Android launcher icons
         run: |
           python3 -m pip install -q Pillow
-          python3 -c '
+          python3 - <<'EOF'
           from PIL import Image
           import glob
+
           img = Image.open("logo.png").convert("RGBA")
           for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png"):
               d = Image.open(path)
               img.resize(d.size, Image.Resampling.LANCZOS).save(path)
-          '
+          EOF
 
       - name: Build APK
         run: flutter build apk --release
