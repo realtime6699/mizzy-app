@@ -38,7 +38,7 @@ jobs:
           for path in glob.glob("android/**/build.gradle*", recursive=True) + glob.glob("android/**/settings.gradle*", recursive=True):
               with open(path, "r") as f:
                   s = f.read()
-              s = s.replace("1.9.240", "1.9.24").replace("1.7.1", "1.9.24").replace("1.8.22", "1.9.24").replace("1.9.240", "1.9.24")
+              s = s.replace("1.9.240", "1.9.24").replace("1.7.1", "1.9.24").replace("1.8.22", "1.9.24").replace("1.9.20", "1.9.24")
               with open(path, "w") as f:
                   f.write(s)
           '
@@ -49,7 +49,7 @@ jobs:
           p = "android/app/src/main/AndroidManifest.xml"
           with open(p, "r") as f:
               data = f.read()
-          perm = "<uses-permission android:name=\"android.permission.INTERNET\"/>\n"
+          perm = "    <uses-permission android:name=\"android.permission.INTERNET\"/>\n"
           if perm.strip() not in data:
               data = data.replace("<application", perm + "    <application", 1)
           with open(p, "w") as f:
@@ -58,6 +58,18 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Apply Mizzy logo to Android launcher icons
+        run: |
+          python3 -m pip install -q Pillow
+          python3 -c '
+          from PIL import Image
+          import glob
+          img = Image.open("logo.png").convert("RGBA")
+          for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png"):
+              d = Image.open(path)
+              img.resize(d.size, Image.Resampling.LANCZOS).save(path)
+          '
 
       - name: Build APK
         run: flutter build apk --release
