@@ -1,5 +1,5 @@
 name: mizzy
-description: Mizzy link-unlocking app with Unity Ads.
+description: Mizzy link-unlocking app.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,8 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  unity_ads_flutter: any
 
 flutter:
   uses-material-design: true
-  
