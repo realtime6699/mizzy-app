@@ -3,141 +3,270 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mizzy — App Info & Download</title>
+  <title>Mizzy</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top, #4c1d95 0%, #1e1b4b 55%, #090712 100%);
+      background: #f4f6fb;
+      color: #0f172a;
+      padding-bottom: 104px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 22px;
-      color: #0f172a;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: #0f172a; }
+    .brand-sub { font-size: 11.5px; color: #64748b; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 16px;
     }
     .card {
-      width: 100%;
-      max-width: 430px;
       background: #ffffff;
-      border-radius: 28px;
-      padding: 32px 24px;
-      text-align: center;
-      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.5);
-    }
-    .logo-img {
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 16px;
-      border-radius: 24px;
-      object-fit: cover;
-      display: block;
-      box-shadow: 0 14px 28px rgba(124, 58, 237, 0.35);
-    }
-    h1 { font-size: 28px; font-weight: 800; color: #0f172a; }
-    .tagline { margin-top: 8px; font-size: 14.5px; color: #475569; line-height: 1.5; }
-    .badge {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: #f3e8ff;
-      color: #6b21a8;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .box {
-      margin-top: 18px;
-      text-align: left;
-      background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 14px 16px;
-      font-size: 13.5px;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero img {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid #e2e8f0;
+    }
+    .hero h1 { font-size: 22px; font-weight: 800; color: #0f172a; }
+    .hero p { font-size: 13.5px; color: #475569; margin-top: 4px; }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 13px;
       color: #334155;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .notes {
+      margin-top: 16px;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      color: #475569;
       line-height: 1.6;
     }
-    .box ul { padding-left: 18px; }
-    .btn {
-      margin-top: 20px;
+    .notes ul { padding-left: 18px; }
+    .btn-primary {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      padding: 16px 20px;
+      margin-top: 18px;
+      padding: 15px 18px;
+      border-radius: 14px;
       border: none;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #7c3aed, #db2777);
+      background: #2563eb;
       color: #ffffff;
       font-size: 16px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
     }
-    .btn-secondary {
-      margin-top: 10px;
+    .btn-ghost {
       width: 100%;
+      margin-top: 10px;
       padding: 12px 16px;
-      border: 1px solid #cbd5e1;
       border-radius: 14px;
+      border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #334155;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
-    .info { margin-top: 14px; font-size: 12px; color: #64748b; line-height: 1.5; }
+    .ad-card {
+      margin-top: 18px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .ad-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .ad-title { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 4px; }
+    .ad-text { font-size: 12.5px; color: #475569; margin-top: 2px; }
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .sticky-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+    }
+    .sticky-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <img class="logo-img" src="logo.png" alt="Mizzy Logo" />
-
-    <!-- Page 1: App Info -->
-    <div id="page-info">
-      <h1>Mizzy</h1>
-      <p class="tagline">Android app overview, features, and referral details before downloading.</p>
-      <div class="badge">v1.0.0 • Android APK</div>
-      <div class="box">
-        <ul>
-          <li>Clean mobile interface with ad-supported free access.</li>
-          <li>Refer &amp; Earn terms apply (10 referrals / ₹150 lock; review notes in-app).</li>
-          <li>Direct release package hosted on GitHub Releases.</li>
-        </ul>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Mizzy" />
+      <div>
+        <div class="brand-title">Mizzy</div>
+        <div class="brand-sub">Official Share</div>
       </div>
-      <button class="btn" type="button" onclick="openDownloadPage()">Continue to Download</button>
-      <p class="info">No redirects or third-party ad walls. Review details, then proceed to the install step.</p>
     </div>
+    <button class="pill-btn" type="button" onclick="showDownload()">Continue</button>
+  </header>
 
-    <!-- Page 2: Download & Install -->
-    <div id="page-download" class="hidden">
-      <h1>Download Mizzy</h1>
-      <p class="tagline">Step 2 of 2: Save the APK and follow Android install instructions.</p>
-      <div class="badge">Official Release Asset</div>
-      <a class="btn" href="https://github.com/realtime6699/mizzy-app/releases/download/v1.0.0/mizzy.apk" download="mizzy.apk">
-        Download mizzy.apk
-      </a>
-      <div class="box">
+  <main class="wrap">
+    <!-- Screen 1 -->
+    <section id="screen-info" class="card">
+      <div class="hero">
+        <img src="logo.png" alt="Mizzy" />
+        <div>
+          <h1>Mizzy</h1>
+          <p>Clean mobile experience ready to view and install.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span>Version 1.0.0</span>
+        <span class="badge">Free</span>
+      </div>
+      <div class="notes">
         <ul>
-          <li>Open <strong>mizzy.apk</strong> from Downloads after it finishes.</li>
-          <li>If Android prompts, allow install from your browser for this file.</li>
-          <li>Verify app name (<strong>Mizzy</strong>) before opening.</li>
+          <li>Simple interface with no extra clutter.</li>
+          <li>Direct release link from the official repository.</li>
+          <li>Review device prompts before opening.</li>
         </ul>
       </div>
-      <button class="btn-secondary" type="button" onclick="openInfoPage()">Back to App Info</button>
-      <p class="info">If Play Protect warns on sideloaded APKs, review carefully before tapping Install anyway.</p>
+      <button class="btn-primary" type="button" onclick="showDownload()">Continue</button>
+    </section>
+
+    <!-- Screen 2 -->
+    <section id="screen-download" class="card hidden">
+      <div class="hero">
+        <img src="logo.png" alt="Mizzy" />
+        <div>
+          <h1>Mizzy</h1>
+          <p>Ready for your Android device.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span>Official Release</span>
+        <span class="badge">Verified</span>
+      </div>
+      <a class="btn-primary" href="https://github.com/realtime6699/mizzy-app/releases/download/v1.0.0/mizzy.apk" download="mizzy.apk">
+        Download
+      </a>
+      <div class="notes">
+        <ul>
+          <li>Tap Download and wait for the file to finish.</li>
+          <li>Open from your browser downloads to set up.</li>
+        </ul>
+      </div>
+      <button class="btn-ghost" type="button" onclick="showInfo()">Back</button>
+    </section>
+
+    <!-- Small non-intrusive ad/promo slot -->
+    <aside class="ad-card">
+      <div class="ad-label">Sponsored</div>
+      <div class="ad-title">Casual Games &amp; Daily Picks</div>
+      <div class="ad-text">Light recommendations shown below the main action.</div>
+    </aside>
+  </main>
+
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <button id="sticky-info-btn" class="sticky-btn" type="button" onclick="showDownload()">View in Mizzy</button>
+      <a id="sticky-dl-btn" class="sticky-btn hidden" href="https://github.com/realtime6699/mizzy-app/releases/download/v1.0.0/mizzy.apk" download="mizzy.apk">Download</a>
     </div>
   </div>
 
   <script>
-    function openDownloadPage() {
-      document.getElementById("page-info").classList.add("hidden");
-      document.getElementById("page-download").classList.remove("hidden");
+    function showDownload() {
+      document.getElementById("screen-info").classList.add("hidden");
+      document.getElementById("screen-download").classList.remove("hidden");
+      document.getElementById("sticky-info-btn").classList.add("hidden");
+      document.getElementById("sticky-dl-btn").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function openInfoPage() {
-      document.getElementById("page-download").classList.add("hidden");
-      document.getElementById("page-info").classList.remove("hidden");
+    function showInfo() {
+      document.getElementById("screen-download").classList.add("hidden");
+      document.getElementById("screen-info").classList.remove("hidden");
+      document.getElementById("sticky-dl-btn").classList.add("hidden");
+      document.getElementById("sticky-info-btn").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   </script>
