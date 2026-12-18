@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -86,43 +89,58 @@ jobs:
           import glob, os
           from PIL import Image
 
-          src = Image.open("logo.png").convert("RGBA")
+          if os.path.exists("logo.png"):
+              src = Image.open("logo.png").convert("RGBA")
 
-          for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher.png"):
-              d = Image.open(path)
-              src.resize(d.size, Image.Resampling.LANCZOS).save(path)
+              for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher.png"):
+                  d = Image.open(path)
+                  src.resize(d.size, Image.Resampling.LANCZOS).save(path)
 
-          for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher_foreground.png"):
-              d = Image.open(path)
-              canvas = Image.new("RGBA", d.size, (0, 0, 0, 0))
-              pad = int(d.size[0] * 0.16)
-              inner = max(1, d.size[0] - pad * 2)
-              fg = src.resize((inner, inner), Image.Resampling.LANCZOS)
-              canvas.paste(fg, (pad, pad), fg)
-              canvas.save(path)
+              for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher_foreground.png"):
+                  d = Image.open(path)
+                  canvas = Image.new("RGBA", d.size, (0, 0, 0, 0))
+                  pad = int(d.size[0] * 0.16)
+                  inner = max(1, d.size[0] - pad * 2)
+                  fg = src.resize((inner, inner), Image.Resampling.LANCZOS)
+                  canvas.paste(fg, (pad, pad), fg)
+                  canvas.save(path)
 
-          for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher_background.png"):
-              d = Image.open(path)
-              Image.new("RGBA", d.size, (79, 70, 229, 255)).save(path)
+              for path in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher_background.png"):
+                  d = Image.open(path)
+                  Image.new("RGBA", d.size, (79, 70, 229, 255)).save(path)
 
-          anydpi_dir = "android/app/src/main/res/mipmap-anydpi-v26"
-          if os.path.isdir(anydpi_dir):
-              xml = '''<?xml version="1.0" encoding="utf-8"?>
+              anydpi_dir = "android/app/src/main/res/mipmap-anydpi-v26"
+              if os.path.isdir(anydpi_dir):
+                  xml = '''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@mipmap/ic_launcher_background"/>
               <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
           </adaptive-icon>
           '''
-              for fn in ("ic_launcher.xml", "ic_launcher_round.xml"):
-                  with open(os.path.join(anydpi_dir, fn), "w", encoding="utf-8") as f:
-                      f.write(xml)
+                  for fn in ("ic_launcher.xml", "ic_launcher_round.xml"):
+                      with open(os.path.join(anydpi_dir, fn), "w", encoding="utf-8") as f:
+                          f.write(xml)
           EOF
 
       - name: Build APK
         run: flutter build apk --release
 
+      - name: Prepare mizzy.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk mizzy.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: mizzy-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: mizzy.apk
+
+      - name: Publish mizzy.apk to GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" mizzy.apk --title "Mizzy v1.0.0" --notes "Latest Mizzy release build."
+          else
+            gh release upload "$TAG" mizzy.apk --clobber
+          fi
