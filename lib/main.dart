@@ -762,7 +762,7 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to withdraw. $remaining more needed.',
+            'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to withdraw. $remaining more needed. Accounts take 48–72 hours to update.',
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -837,6 +837,16 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
                     color: Colors.white.withOpacity(0.88),
                     fontSize: 13.5,
                     height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Note: Referred accounts take 48 to 72 hours to verify and update here.',
+                  style: TextStyle(
+                    color: Colors.amberAccent.withOpacity(0.95),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.35,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -921,7 +931,7 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
                 Text(
                   _canWithdraw
                       ? 'Minimum withdrawal is ₹$_minWithdrawAmount. Enter your UPI ID below.'
-                      : 'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to unlock UPI entry. $remainingReferrals more needed.',
+                      : 'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to unlock UPI entry. $remainingReferrals more needed. Accounts take 48–72 hours to update.',
                   style: TextStyle(
                     fontSize: 13,
                     color: _canWithdraw
