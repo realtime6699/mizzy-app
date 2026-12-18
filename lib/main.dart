@@ -737,9 +737,14 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
   final String _referralLink = 'https://realtime6699.github.io/mizzy-app/';
   final int _referralCount = 0;
   final int _rewardPerReferral = 15;
+  final int _minReferralsForWithdraw = 10;
+  final int _minWithdrawAmount = 150;
   bool _withdrawSubmitted = false;
 
   int get _walletBalance => _referralCount * _rewardPerReferral;
+  bool get _canWithdraw =>
+      _referralCount >= _minReferralsForWithdraw &&
+      _walletBalance >= _minWithdrawAmount;
 
   void _copyReferralLink() {
     Clipboard.setData(ClipboardData(text: _referralLink));
@@ -752,6 +757,19 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
   }
 
   void _submitWithdraw() {
+    if (!_canWithdraw) {
+      final remaining = _minReferralsForWithdraw - _referralCount;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to withdraw. $remaining more needed.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     final upi = _upiController.text.trim();
     if (upi.isEmpty || !upi.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -776,6 +794,9 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
 
   @override
   Widget build(BuildContext context) {
+    final remainingReferrals = (_minReferralsForWithdraw - _referralCount)
+        .clamp(0, _minReferralsForWithdraw);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 52, 16, 20),
       child: Column(
@@ -897,22 +918,33 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Enter your UPI ID below to request payout.',
+                Text(
+                  _canWithdraw
+                      ? 'Minimum withdrawal is ₹$_minWithdrawAmount. Enter your UPI ID below.'
+                      : 'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to unlock UPI entry. $remainingReferrals more needed.',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF64748B),
+                    color: _canWithdraw
+                        ? const Color(0xFF64748B)
+                        : const Color(0xFFB45309),
+                    fontWeight:
+                        _canWithdraw ? FontWeight.normal : FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 14),
                 TextField(
                   controller: _upiController,
+                  enabled: _canWithdraw,
                   decoration: InputDecoration(
                     labelText: 'UPI ID',
-                    hintText: 'example@okaxis',
+                    hintText: _canWithdraw
+                        ? 'example@okaxis'
+                        : 'Locked (10 referrals needed)',
                     prefixIcon: const Icon(Icons.payments_outlined),
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: _canWithdraw
+                        ? const Color(0xFFF8FAFC)
+                        : const Color(0xFFF1F5F9),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -922,11 +954,18 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
                 SizedBox(
                   height: 48,
                   child: FilledButton.icon(
-                    onPressed: _submitWithdraw,
-                    icon: const Icon(Icons.send_rounded, size: 18),
-                    label: const Text(
-                      'Withdraw Now',
-                      style: TextStyle(
+                    onPressed: _canWithdraw ? _submitWithdraw : null,
+                    icon: Icon(
+                      _canWithdraw
+                          ? Icons.send_rounded
+                          : Icons.lock_outline_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      _canWithdraw
+                          ? 'Withdraw Now (Min ₹$_minWithdrawAmount)'
+                          : 'Locked — Refer 10 Friends',
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
