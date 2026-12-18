@@ -8,7 +8,7 @@ class MizzyAdConfig {
   static const String rewardedPlacementId = 'BP_Rewarded_Android';
   static const String interstitialPlacementId = 'BP_Interstitial_Android';
   static const String bannerPlacementId = 'BP_Banner_Android';
-  static const bool testMode = true;
+  static const bool testMode = false;
 }
 
 class AppItem {
