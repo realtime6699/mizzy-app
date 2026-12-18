@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Download Mizzy</title>
+  <title>Mizzy — App Info & Download</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -17,37 +17,27 @@
     }
     .card {
       width: 100%;
-      max-width: 410px;
+      max-width: 430px;
       background: #ffffff;
-      border-radius: 30px;
-      padding: 36px 26px;
+      border-radius: 28px;
+      padding: 32px 24px;
       text-align: center;
       box-shadow: 0 25px 65px rgba(0, 0, 0, 0.5);
     }
     .logo-img {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 18px;
-      border-radius: 26px;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
       object-fit: cover;
       display: block;
       box-shadow: 0 14px 28px rgba(124, 58, 237, 0.35);
     }
-    h1 {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: #0f172a;
-    }
-    .tagline {
-      margin-top: 8px;
-      font-size: 14.5px;
-      line-height: 1.5;
-      color: #475569;
-    }
+    h1 { font-size: 28px; font-weight: 800; color: #0f172a; }
+    .tagline { margin-top: 8px; font-size: 14.5px; color: #475569; line-height: 1.5; }
     .badge {
       display: inline-block;
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 6px 14px;
       border-radius: 999px;
       background: #f3e8ff;
@@ -55,46 +45,101 @@
       font-size: 12.5px;
       font-weight: 700;
     }
+    .box {
+      margin-top: 18px;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .box ul { padding-left: 18px; }
     .btn {
-      margin-top: 26px;
+      margin-top: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
       width: 100%;
-      padding: 17px 22px;
-      border-radius: 18px;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 16px;
       background: linear-gradient(135deg, #7c3aed, #db2777);
       color: #ffffff;
-      text-decoration: none;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      box-shadow: 0 14px 28px rgba(124, 58, 237, 0.35);
-      transition: transform 0.15s ease;
+      text-decoration: none;
+      cursor: pointer;
     }
-    .btn:active {
-      transform: scale(0.98);
+    .btn-secondary {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .info {
-      margin-top: 16px;
-      font-size: 12px;
-      color: #64748b;
-      line-height: 1.5;
-    }
+    .info { margin-top: 14px; font-size: 12px; color: #64748b; line-height: 1.5; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="card">
     <img class="logo-img" src="logo.png" alt="Mizzy Logo" />
-    <h1>Mizzy</h1>
-    <p class="tagline">Download and install the Mizzy app on your Android phone in one tap.</p>
-    <div class="badge">Android APK • Latest Release</div>
 
-    <a class="btn" href="https://github.com/realtime6699/mizzy-app/releases/download/v1.0.0/mizzy.apk" download="mizzy.apk">
-      <span>Download Mizzy</span>
-    </a>
+    <!-- Page 1: App Info -->
+    <div id="page-info">
+      <h1>Mizzy</h1>
+      <p class="tagline">Android app overview, features, and referral details before downloading.</p>
+      <div class="badge">v1.0.0 • Android APK</div>
+      <div class="box">
+        <ul>
+          <li>Clean mobile interface with ad-supported free access.</li>
+          <li>Refer &amp; Earn terms apply (10 referrals / ₹150 lock; review notes in-app).</li>
+          <li>Direct release package hosted on GitHub Releases.</li>
+        </ul>
+      </div>
+      <button class="btn" type="button" onclick="openDownloadPage()">Continue to Download</button>
+      <p class="info">No redirects or third-party ad walls. Review details, then proceed to the install step.</p>
+    </div>
 
-    <p class="info">Open the downloaded mizzy.apk file to install. If Play Protect warns, tap "Install anyway".</p>
+    <!-- Page 2: Download & Install -->
+    <div id="page-download" class="hidden">
+      <h1>Download Mizzy</h1>
+      <p class="tagline">Step 2 of 2: Save the APK and follow Android install instructions.</p>
+      <div class="badge">Official Release Asset</div>
+      <a class="btn" href="https://github.com/realtime6699/mizzy-app/releases/download/v1.0.0/mizzy.apk" download="mizzy.apk">
+        Download mizzy.apk
+      </a>
+      <div class="box">
+        <ul>
+          <li>Open <strong>mizzy.apk</strong> from Downloads after it finishes.</li>
+          <li>If Android prompts, allow install from your browser for this file.</li>
+          <li>Verify app name (<strong>Mizzy</strong>) before opening.</li>
+        </ul>
+      </div>
+      <button class="btn-secondary" type="button" onclick="openInfoPage()">Back to App Info</button>
+      <p class="info">If Play Protect warns on sideloaded APKs, review carefully before tapping Install anyway.</p>
+    </div>
   </div>
+
+  <script>
+    function openDownloadPage() {
+      document.getElementById("page-info").classList.add("hidden");
+      document.getElementById("page-download").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function openInfoPage() {
+      document.getElementById("page-download").classList.add("hidden");
+      document.getElementById("page-info").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
 </body>
 </html>
