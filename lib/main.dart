@@ -223,7 +223,7 @@ class AppsHomeTab extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
+                        color: Colors.white.withOpacity(0.18),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -247,7 +247,7 @@ class AppsHomeTab extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: Colors.white.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -284,7 +284,7 @@ class AppsHomeTab extends StatelessWidget {
                 Text(
                   'Tap any app, watch 2 short ads & download directly from Play Store.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: Colors.white.withOpacity(0.85),
                     fontSize: 13.5,
                   ),
                 ),
@@ -349,7 +349,7 @@ class _AppCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: app.brandColor.withValues(alpha: 0.28),
+                      color: app.brandColor.withOpacity(0.28),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -377,7 +377,7 @@ class _AppCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: app.brandColor.withValues(alpha: 0.1),
+                            color: app.brandColor.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -545,7 +545,7 @@ class _AppUnlockScreenState extends State<AppUnlockScreen> {
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: app.brandColor.withValues(alpha: 0.32),
+                          color: app.brandColor.withOpacity(0.32),
                           blurRadius: 14,
                           offset: const Offset(0, 6),
                         ),
@@ -850,7 +850,7 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
                 Text(
                   'Earn ₹15 for every friend who downloads Mizzy through your link and installs any 1 featured app.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.88),
+                    color: Colors.white.withOpacity(0.88),
                     fontSize: 13.5,
                     height: 1.4,
                   ),
@@ -859,7 +859,7 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
                 Text(
                   'Note: Referred accounts take 48 to 72 hours to verify and update here.',
                   style: TextStyle(
-                    color: Colors.amberAccent.withValues(alpha: 0.95),
+                    color: Colors.amberAccent.withOpacity(0.95),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     height: 1.35,
@@ -873,7 +873,7 @@ class _ReferEarnTabState extends State<ReferEarnTab> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
+                          color: Colors.white.withOpacity(0.14),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
