@@ -1,1087 +1,499 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:unity_ads_plugin/unity_ads_plugin.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-class MizzyAdConfig {
-  static const String gameId = '800538831';
-  static const String rewardedPlacementId = 'BP_Rewarded_Android';
-  static const String interstitialPlacementId = 'BP_Interstitial_Android';
-  static const String bannerPlacementId = 'BP_Banner_Android';
-  static const bool testMode = false;
-}
-
-class AppItem {
-  final String name;
-  final String category;
-  final String description;
-  final String playStoreUrl;
-  final Color brandColor;
-  final IconData icon;
-  final String badgeText;
-
-  const AppItem({
-    required this.name,
-    required this.category,
-    required this.description,
-    required this.playStoreUrl,
-    required this.brandColor,
-    required this.icon,
-    required this.badgeText,
-  });
-}
-
-const List<AppItem> kMizzyApps = [
-  AppItem(
-    name: 'PhonePe',
-    category: 'Payments & UPI',
-    description: 'Instant bank transfers, bill payments & rewards.',
-    playStoreUrl:
-        'https://play.google.com/store/apps/details?id=com.phonepe.app',
-    brandColor: Color(0xFF5F259F),
-    icon: Icons.account_balance_wallet_rounded,
-    badgeText: 'Top Pick',
-  ),
-  AppItem(
-    name: 'Amazon',
-    category: 'Online Shopping',
-    description: 'Shop deals, electronics, fashion & fast delivery.',
-    playStoreUrl:
-        'https://play.google.com/store/apps/details?id=in.amazon.mShop.android.shopping',
-    brandColor: Color(0xFFFF9900),
-    icon: Icons.shopping_bag_rounded,
-    badgeText: 'Popular',
-  ),
-  AppItem(
-    name: 'Flipkart',
-    category: 'Online Shopping',
-    description: 'Big savings on mobiles, gadgets & daily essentials.',
-    playStoreUrl:
-        'https://play.google.com/store/apps/details?id=com.flipkart.android',
-    brandColor: Color(0xFF2874F0),
-    icon: Icons.local_mall_rounded,
-    badgeText: 'Trending',
-  ),
-  AppItem(
-    name: 'Netflix',
-    category: 'Entertainment',
-    description: 'Stream movies, series & originals anytime.',
-    playStoreUrl:
-        'https://play.google.com/store/apps/details?id=com.netflix.mediaclient',
-    brandColor: Color(0xFFE50914),
-    icon: Icons.play_circle_fill_rounded,
-    badgeText: 'Featured',
-  ),
-];
-
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MizzyApp());
-}
-
-class MizzyApp extends StatelessWidget {
-  const MizzyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Mizzy',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4F46E5),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: const Color(0xFFF3F6FC),
-      ),
-      home: const MizzyMainShell(),
-    );
-  }
-}
-
-class MizzyMainShell extends StatefulWidget {
-  const MizzyMainShell({super.key});
-
-  @override
-  State<MizzyMainShell> createState() => _MizzyMainShellState();
-}
-
-class _MizzyMainShellState extends State<MizzyMainShell> {
-  int _selectedTab = 0;
-  bool _sdkReady = false;
-  bool _launchAdShown = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _initUnityAds();
-  }
-
-  void _initUnityAds() {
-    UnityAds.init(
-      gameId: MizzyAdConfig.gameId,
-      testMode: MizzyAdConfig.testMode,
-      onComplete: () {
-        if (!mounted) return;
-        setState(() {
-          _sdkReady = true;
-        });
-        _showLaunchAd();
-      },
-      onFailed: (error, message) {
-        if (!mounted) return;
-        setState(() {
-          _sdkReady = false;
-        });
-      },
-    );
-  }
-
-  void _showLaunchAd() {
-    if (_launchAdShown) return;
-    _launchAdShown = true;
-
-    UnityAds.load(
-      placementId: MizzyAdConfig.interstitialPlacementId,
-      onComplete: (placementId) {
-        UnityAds.showVideoAd(placementId: placementId);
-      },
-      onFailed: (placementId, error, message) {
-        _launchAdShown = false;
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pages = [
-      AppsHomeTab(sdkReady: _sdkReady),
-      const ReferEarnTab(),
-    ];
-
-    return Scaffold(
-      body: Column(
-        children: [
-          Expanded(child: pages[_selectedTab]),
-          if (_sdkReady)
-            UnityBannerAd(placementId: MizzyAdConfig.bannerPlacementId),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedTab,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedTab = index;
-          });
-        },
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFE0E7FF),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.apps_outlined),
-            selectedIcon: Icon(Icons.apps_rounded, color: Color(0xFF4F46E5)),
-            label: 'Apps',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.card_giftcard_outlined),
-            selectedIcon:
-                Icon(Icons.card_giftcard_rounded, color: Color(0xFF4F46E5)),
-            label: 'Refer & Earn',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class AppsHomeTab extends StatelessWidget {
-  final bool sdkReady;
-
-  const AppsHomeTab({super.key, required this.sdkReady});
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 52, 20, 24),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF312E81), Color(0xFF4F46E5)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.18),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.bolt_rounded,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    const Text(
-                      'Mizzy',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.16),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            sdkReady ? Icons.verified : Icons.sync,
-                            color: Colors.greenAccent,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            sdkReady ? 'Active' : 'Loading',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Featured Apps',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Tap any app, watch 2 short ads & download directly from Play Store.',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.85),
-                    fontSize: 13.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.all(16),
-          sliver: SliverList.separated(
-            itemCount: kMizzyApps.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final app = kMizzyApps[index];
-              return _AppCard(
-                app: app,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => AppUnlockScreen(app: app),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _AppCard extends StatelessWidget {
-  final AppItem app;
-  final VoidCallback onTap;
-
-  const _AppCard({required this.app, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      elevation: 0,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: app.brandColor,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: app.brandColor.withOpacity(0.28),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Icon(app.icon, color: Colors.white, size: 30),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          app.name,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: app.brandColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            app.badgeText,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: app.brandColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      app.category,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF64748B),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      app.description,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: Color(0xFF475569),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 16,
-                  color: Color(0xFF334155),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class AppUnlockScreen extends StatefulWidget {
-  final AppItem app;
-
-  const AppUnlockScreen({super.key, required this.app});
-
-  @override
-  State<AppUnlockScreen> createState() => _AppUnlockScreenState();
-}
-
-class _AppUnlockScreenState extends State<AppUnlockScreen> {
-  bool _ad1Done = false;
-  bool _ad2Done = false;
-  bool _isLoadingAd = false;
-
-  bool get _isUnlocked => _ad1Done && _ad2Done;
-
-  void _showAdMessage(String text) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(text),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _watchAdStep(int step) {
-    if (_isLoadingAd) return;
-    if (step == 2 && !_ad1Done) return;
-
-    setState(() {
-      _isLoadingAd = true;
-    });
-
-    final placement = step == 1
-        ? MizzyAdConfig.rewardedPlacementId
-        : MizzyAdConfig.interstitialPlacementId;
-
-    UnityAds.load(
-      placementId: placement,
-      onComplete: (loadedPlacementId) {
-        UnityAds.showVideoAd(
-          placementId: loadedPlacementId,
-          onComplete: (completedPlacementId) {
-            if (!mounted) return;
-            setState(() {
-              if (step == 1) _ad1Done = true;
-              if (step == 2) _ad2Done = true;
-              _isLoadingAd = false;
-            });
-          },
-          onSkipped: (skippedPlacementId) {
-            if (!mounted) return;
-            setState(() {
-              _isLoadingAd = false;
-            });
-            _showAdMessage('Please watch the full ad to unlock.');
-          },
-          onFailed: (failedPlacementId, error, message) {
-            if (!mounted) return;
-            setState(() {
-              _isLoadingAd = false;
-            });
-            _showAdMessage('Ad could not play right now. Try again.');
-          },
-        );
-      },
-      onFailed: (failedPlacementId, error, message) {
-        if (!mounted) return;
-        setState(() {
-          _isLoadingAd = false;
-        });
-        _showAdMessage('No ad available right now. Try again later.');
-      },
-    );
-  }
-
-  Future<void> _openPlayStore() async {
-    final uri = Uri.parse(widget.app.playStoreUrl);
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final app = widget.app;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(app.name),
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 82,
-                    height: 82,
-                    decoration: BoxDecoration(
-                      color: app.brandColor,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [
-                        BoxShadow(
-                          color: app.brandColor.withOpacity(0.32),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Icon(app.icon, color: Colors.white, size: 42),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    app.name,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    app.category,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      color: Color(0xFF64748B),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _isUnlocked
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFEEF2FF),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      _isUnlocked
-                          ? 'Unlocked! Ready to download'
-                          : 'Watch 2 Ads to Unlock Download',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: _isUnlocked
-                            ? const Color(0xFF15803D)
-                            : const Color(0xFF4338CA),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            _AdStepTile(
-              title: 'Watch Ad 1',
-              subtitle: _ad1Done
-                  ? 'Completed'
-                  : 'Complete the first sponsor ad',
-              completed: _ad1Done,
-              enabled: !_ad1Done && !_isLoadingAd,
-              onTap: () => _watchAdStep(1),
-            ),
-            const SizedBox(height: 12),
-            _AdStepTile(
-              title: 'Watch Ad 2',
-              subtitle: _ad2Done
-                  ? 'Completed'
-                  : _ad1Done
-                      ? 'Complete the second sponsor ad'
-                      : 'Complete Ad 1 first',
-              completed: _ad2Done,
-              enabled: _ad1Done && !_ad2Done && !_isLoadingAd,
-              onTap: () => _watchAdStep(2),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 54,
-              child: FilledButton.icon(
-                onPressed: _isUnlocked ? _openPlayStore : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: app.brandColor,
-                  disabledBackgroundColor: const Color(0xFFCBD5E1),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                icon: Icon(
-                  _isUnlocked
-                      ? Icons.download_rounded
-                      : Icons.lock_outline_rounded,
-                  size: 22,
-                ),
-                label: Text(
-                  _isUnlocked ? 'Download' : 'Download Locked',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AdStepTile extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final bool completed;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  const _AdStepTile({
-    required this.title,
-    required this.subtitle,
-    required this.completed,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: completed ? const Color(0xFFF0FDF4) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: completed
-              ? const Color(0xFF86EFAC)
-              : const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: completed
-                  ? const Color(0xFF16A34A)
-                  : const Color(0xFFEEF2FF),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              completed
-                  ? Icons.check_rounded
-                  : Icons.play_arrow_rounded,
-              color: completed ? Colors.white : const Color(0xFF4F46E5),
-              size: 26,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: completed
-                        ? const Color(0xFF15803D)
-                        : const Color(0xFF64748B),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (!completed)
-            FilledButton(
-              onPressed: enabled ? onTap : null,
-              style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text('Watch'),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class ReferEarnTab extends StatefulWidget {
-  const ReferEarnTab({super.key});
-
-  @override
-  State<ReferEarnTab> createState() => _ReferEarnTabState();
-}
-
-class _ReferEarnTabState extends State<ReferEarnTab> {
-  final TextEditingController _upiController = TextEditingController();
-  final String _referralLink = 'https://realtime6699.github.io/mizzy-app/';
-  final int _referralCount = 0;
-  final int _rewardPerReferral = 15;
-  final int _minReferralsForWithdraw = 10;
-  final int _minWithdrawAmount = 150;
-  bool _withdrawSubmitted = false;
-
-  int get _walletBalance => _referralCount * _rewardPerReferral;
-  bool get _canWithdraw =>
-      _referralCount >= _minReferralsForWithdraw &&
-      _walletBalance >= _minWithdrawAmount;
-
-  void _copyReferralLink() {
-    Clipboard.setData(ClipboardData(text: _referralLink));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Referral link copied! Share it with friends.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _submitWithdraw() {
-    if (!_canWithdraw) {
-      final remaining = _minReferralsForWithdraw - _referralCount;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to withdraw. $remaining more needed. Accounts take 48–72 hours to update.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FASTWAY — 5-Minute Realtor Website Kit</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-2: #0ea5e9;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f1f5f9;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-2), #f59e0b);
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-links a.nav-cta {
+      color: #fff;
+      background: var(--accent);
+      padding: 0.35rem 0.7rem;
+      border-radius: 0.45rem;
     }
 
-    final upi = _upiController.text.trim();
-    if (upi.isEmpty || !upi.contains('@')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid UPI ID (e.g. name@upi).'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
+    .hero {
+      background:
+        linear-gradient(125deg, rgba(11, 17, 32, 0.88), rgba(15, 23, 42, 0.72)),
+        url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+      color: #fff;
+      padding: 4.25rem 1.25rem 3.25rem;
+    }
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      margin-bottom: 1.05rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.8vw, 3.25rem);
+      line-height: 1.12;
+      max-width: 780px;
+      font-weight: 900;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      color: #e2e8f0;
+      max-width: 630px;
+      font-size: 1.05rem;
+      margin-bottom: 1.6rem;
+    }
+    .hero-actions { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      padding: 0.88rem 1.45rem;
+      border-radius: 0.65rem;
+      text-decoration: none;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: none;
     }
 
-    setState(() {
-      _withdrawSubmitted = true;
+    .stats-bar { background: #fff; border-bottom: 1px solid var(--border); }
+    .stats-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.15rem 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.35rem; color: var(--bg); }
+    .stat span { font-size: 0.85rem; color: var(--muted); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 3rem 1.25rem; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .section-title { font-size: 1.7rem; font-weight: 800; }
+    .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--bg); color: #fff; border-color: var(--bg); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.35rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-wrap {
+      position: relative;
+      height: 215px;
+      background: linear-gradient(135deg, #1e293b, #475569);
+      overflow: hidden;
+    }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute;
+      top: 0.8rem;
+      left: 0.8rem;
+      background: rgba(11, 17, 32, 0.82);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
+    .save-btn {
+      position: absolute;
+      top: 0.8rem;
+      right: 0.8rem;
+      background: rgba(255,255,255,0.92);
+      color: var(--bg);
+      border: none;
+      border-radius: 999px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .card-body { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; gap: 0.45rem; }
+    .price { font-size: 1.3rem; font-weight: 900; color: var(--accent); }
+    .addr { font-weight: 700; font-size: 1.02rem; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .card-foot {
+      margin-top: auto;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+      align-items: start;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.6rem;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .agent-row { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .socials {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--bg);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .social-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    .form-row { display: grid; gap: 0.85rem; margin-top: 1rem; }
+    input, textarea, select {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.6rem;
+      font-size: 0.98rem;
+      background: #fff;
+    }
+    .status { margin-top: 0.75rem; font-weight: 700; color: #15803d; min-height: 1.3rem; }
+
+    .upsell {
+      margin-top: 2.5rem;
+      background: linear-gradient(135deg, #0b1120, #1e293b);
+      color: #fff;
+      border-radius: 1rem;
+      padding: 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .upsell p { color: #cbd5e1; font-size: 0.94rem; margin-top: 0.25rem; }
+    .gold-tag { color: #fbbf24; font-weight: 800; }
+
+    footer { text-align: center; padding: 2.2rem 1rem; color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand"><span class="brand-dot"></span>FASTWAY</div>
+      <nav class="nav-links">
+        <a href="#listings">Listings</a>
+        <a href="#agent">Agent</a>
+        <a href="#tour" class="nav-cta">Book Tour</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="pill">⚡ FASTWAY 5-Minute Realtor Kit · Mobile &amp; QR Ready</div>
+      <h1>Sell More Listings With a High-Trust Agent Site</h1>
+      <p>Clean MLS-style cards, instant tour booking, and editable branding — built so North American buyers convert in seconds.</p>
+      <div class="hero-actions">
+        <a href="#tour" class="btn">Schedule a Private Showing</a>
+        <a href="#listings" class="btn btn-ghost">Explore Listings</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stats-grid">
+      <div class="stat"><strong>11 Days</strong><span>Avg. Time to Offer</span></div>
+      <div class="stat"><strong>$140M+</strong><span>Closed Volume Demo</span></div>
+      <div class="stat"><strong>4.9 ★</strong><span>Client Review Score</span></div>
+      <div class="stat"><strong>5 Min</strong><span>Template Launch Time</span></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="listings" class="section-head">
+      <div>
+        <h2 class="section-title">Featured Properties</h2>
+        <p class="muted">Click filters or save homes to test buyer interactions.</p>
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="luxury">Luxury</button>
+        <button class="filter-btn" data-filter="family">Family</button>
+        <button class="filter-btn" data-filter="starter">Starter</button>
+      </div>
+    </div>
+
+    <div class="grid" id="propertyGrid">
+      <article class="card" data-category="luxury">
+        <div class="photo-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=80"
+            alt="412 Maple Ridge Dr modern house"
+            onerror="this.style.display='none'"
+          />
+          <span class="badge">Just Listed</span>
+          <button class="save-btn" type="button" onclick="toggleSave(this)">Save</button>
+        </div>
+        <div class="card-body">
+          <div class="price">$685,000</div>
+          <div class="addr">412 Maple Ridge Dr, Austin, TX</div>
+          <p class="muted">4 bd · 3 ba · 2,480 sq ft — Chef kitchen, pool, top school zone.</p>
+          <div class="card-foot"><span>Open House: Sun 1–4 PM</span><span>MLS #88412</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-category="family">
+        <div class="photo-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80"
+            alt="88 Harbor View Ln home"
+            onerror="this.style.display='none'"
+          />
+          <span class="badge">Featured</span>
+          <button class="save-btn" type="button" onclick="toggleSave(this)">Save</button>
+        </div>
+        <div class="card-body">
+          <div class="price">$519,000</div>
+          <div class="addr">88 Harbor View Ln, Austin, TX</div>
+          <p class="muted">3 bd · 2.5 ba · 1,920 sq ft — Corner lot, office suite, low HOA.</p>
+          <div class="card-foot"><span>Virtual Tour Ready</span><span>MLS #88509</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-category="starter">
+        <div class="photo-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1000&q=80"
+            alt="1904 Cedar Park Ct home"
+            onerror="this.style.display='none'"
+          />
+          <span class="badge">Move-In Ready</span>
+          <button class="save-btn" type="button" onclick="toggleSave(this)">Save</button>
+        </div>
+        <div class="card-body">
+          <div class="price">$429,000</div>
+          <div class="addr">1904 Cedar Park Ct, Austin, TX</div>
+          <p class="muted">3 bd · 2 ba · 1,640 sq ft — Fenced yard, updated roof, quick close.</p>
+          <div class="card-foot"><span>FHA / VA Eligible</span><span>MLS #88631</span></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="split">
+      <section id="agent" class="panel">
+        <div class="agent-row">
+          <img
+            class="avatar"
+            src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80"
+            alt="Agent portrait"
+            onerror="this.style.display='none'"
+          />
+          <div>
+            <h3 style="font-size: 1.15rem;">Jordan Mercer</h3>
+            <p class="muted">Licensed Buyer &amp; Seller Advisor · FASTWAY Demo</p>
+          </div>
+        </div>
+        <p class="muted" style="margin-bottom: 1rem;">
+          “Our open-house QR visitors now book private tours directly from their phones instead of losing a flyer.”
+        </p>
+        <ul class="muted" style="padding-left: 1.15rem; display: grid; gap: 0.4rem;">
+          <li>Instant mobile-first property showcase</li>
+          <li>Zero monthly CMS lock-in ($29 kit)</li>
+          <li>Custom domain, CRM &amp; MLS setup available</li>
+        </ul>
+
+        <div class="socials" aria-label="Agent contact channels">
+          <a class="social-pill" href="#tour">WhatsApp</a>
+          <a class="social-pill" href="#tour">Instagram</a>
+          <a class="social-pill" href="#tour">Facebook</a>
+          <a class="social-pill" href="#tour">Call / Email</a>
+        </div>
+      </section>
+
+      <section id="tour" class="panel">
+        <h2 class="section-title" style="font-size: 1.35rem; margin-bottom: 0.25rem;">Request Buyer Guide &amp; Tour</h2>
+        <p class="muted">Preview how buyer inquiries are captured.</p>
+        <form id="leadForm" class="form-row">
+          <input type="text" id="name" placeholder="Full Name" required />
+          <input type="email" id="email" placeholder="Email Address" required />
+          <select id="timeline">
+            <option value="ASAP (0–30 days)">Buying timeline: 0–30 days</option>
+            <option value="1–3 months">Buying timeline: 1–3 months</option>
+            <option value="Just browsing">Just browsing / Open House</option>
+          </select>
+          <textarea id="notes" rows="2" placeholder="Neighborhood, bedrooms, or budget..."></textarea>
+          <button type="submit" class="btn">Send Tour Request</button>
+        </form>
+        <div id="status" class="status"></div>
+      </section>
+    </div>
+
+    <div class="upsell">
+      <div>
+        <div class="gold-tag">FASTWAY DONE-FOR-YOU · $299 ADD-ON</div>
+        <h3 style="font-size: 1.25rem; margin-top: 0.2rem;">Want Us to Customize, Brand &amp; Launch It in 24 Hours?</h3>
+        <p>Includes custom colors, agent bio, live form wiring, and domain connection.</p>
+      </div>
+      <a href="#tour" class="btn">Claim $299 Setup</a>
+    </div>
+  </main>
+
+  <footer>© 2026 FASTWAY Real Estate Kit · Edit text, prices, and photos inside index.html</footer>
+
+  <script>
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('#propertyGrid .card');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        cards.forEach((card) => {
+          const match = filter === 'all' || card.dataset.category === filter;
+          card.style.display = match ? '' : 'none';
+        });
+      });
     });
-  }
 
-  @override
-  void dispose() {
-    _upiController.dispose();
-    super.dispose();
-  }
+    function toggleSave(btn) {
+      const saved = btn.dataset.saved === 'true';
+      btn.dataset.saved = String(!saved);
+      btn.textContent = saved ? 'Save' : 'Saved ✓';
+    }
 
-  @override
-  Widget build(BuildContext context) {
-    final remainingReferrals = (_minReferralsForWithdraw - _referralCount)
-        .clamp(0, _minReferralsForWithdraw);
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 52, 16, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF0F172A), Color(0xFF4F46E5)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.card_giftcard_rounded,
-                        color: Colors.amberAccent, size: 28),
-                    SizedBox(width: 10),
-                    Text(
-                      'Refer & Earn ₹15',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Earn ₹15 for every friend who downloads Mizzy through your link and installs any 1 featured app.',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.88),
-                    fontSize: 13.5,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Note: Referred accounts take 48 to 72 hours to verify and update here.',
-                  style: TextStyle(
-                    color: Colors.amberAccent.withOpacity(0.95),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          _referralLink,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.icon(
-                      onPressed: _copyReferralLink,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.amberAccent,
-                        foregroundColor: const Color(0xFF0F172A),
-                      ),
-                      icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  label: 'Wallet Balance',
-                  value: '₹$_walletBalance',
-                  icon: Icons.account_balance_wallet_rounded,
-                  color: const Color(0xFF16A34A),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatCard(
-                  label: 'Total Referrals',
-                  value: '$_referralCount',
-                  icon: Icons.group_rounded,
-                  color: const Color(0xFF2563EB),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Withdraw to UPI',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _canWithdraw
-                      ? 'Minimum withdrawal is ₹$_minWithdrawAmount. Enter your UPI ID below.'
-                      : 'Refer at least $_minReferralsForWithdraw friends (min ₹$_minWithdrawAmount) to unlock UPI entry. $remainingReferrals more needed. Accounts take 48–72 hours to update.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: _canWithdraw
-                        ? const Color(0xFF64748B)
-                        : const Color(0xFFB45309),
-                    fontWeight:
-                        _canWithdraw ? FontWeight.normal : FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _upiController,
-                  enabled: _canWithdraw,
-                  decoration: InputDecoration(
-                    labelText: 'UPI ID',
-                    hintText: _canWithdraw
-                        ? 'example@okaxis'
-                        : 'Locked (10 referrals needed)',
-                    prefixIcon: const Icon(Icons.payments_outlined),
-                    filled: true,
-                    fillColor: _canWithdraw
-                        ? const Color(0xFFF8FAFC)
-                        : const Color(0xFFF1F5F9),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  height: 48,
-                  child: FilledButton.icon(
-                    onPressed: _canWithdraw ? _submitWithdraw : null,
-                    icon: Icon(
-                      _canWithdraw
-                          ? Icons.send_rounded
-                          : Icons.lock_outline_rounded,
-                      size: 18,
-                    ),
-                    label: Text(
-                      _canWithdraw
-                          ? 'Withdraw Now (Min ₹$_minWithdrawAmount)'
-                          : 'Locked — Refer 10 Friends',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                if (_withdrawSubmitted) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF86EFAC)),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          color: Color(0xFF16A34A),
-                        ),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Withdrawal request submitted successfully!',
-                            style: TextStyle(
-                              color: Color(0xFF15803D),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A),
-            ),
-          ),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF64748B),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+    document.getElementById('leadForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const timeline = document.getElementById('timeline').value;
+      document.getElementById('status').textContent =
+        `Tour request preview saved for ${name} (${timeline}). Connect Formspree or webhook for live delivery.`;
+      this.reset();
+    });
+  </script>
+</body>
+</html>
