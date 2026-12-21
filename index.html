@@ -17,6 +17,10 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: #f1f5f9;
@@ -93,8 +97,10 @@
       border: 1px solid rgba(255,255,255,0.22);
       padding: 0.35rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       margin-bottom: 1.05rem;
+      white-space: nowrap;
+      max-width: 100%;
     }
     .hero h1 {
       font-size: clamp(2rem, 4.8vw, 3.25rem);
@@ -240,6 +246,8 @@
       border-radius: 1rem;
       padding: 1.6rem;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      min-width: 0;
+      overflow: hidden;
     }
     .agent-row { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
     .avatar {
@@ -271,14 +279,26 @@
     }
     .social-pill:hover { border-color: var(--accent); color: var(--accent); }
 
-    .form-row { display: grid; gap: 0.85rem; margin-top: 1rem; }
+    .form-row {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1rem;
+      min-width: 0;
+    }
     input, textarea, select {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 0.8rem 0.95rem;
       border: 1px solid #cbd5e1;
       border-radius: 0.6rem;
       font-size: 0.98rem;
       background: #fff;
+    }
+    textarea {
+      resize: none;
+      min-height: 92px;
+      field-sizing: fixed;
     }
     .status { margin-top: 0.75rem; font-weight: 700; color: #15803d; min-height: 1.3rem; }
 
@@ -314,7 +334,7 @@
 
   <section class="hero">
     <div class="hero-inner">
-      <div class="pill">⚡ FASTWAY 5-Minute Realtor Kit · Mobile &amp; QR Ready</div>
+      <div class="pill">⚡ FASTWAY 5-Min Realtor Kit</div>
       <h1>Sell More Listings With a High-Trust Agent Site</h1>
       <p>Clean MLS-style cards, instant tour booking, and editable branding — built so North American buyers convert in seconds.</p>
       <div class="hero-actions">
@@ -445,7 +465,7 @@
             <option value="1–3 months">Buying timeline: 1–3 months</option>
             <option value="Just browsing">Just browsing / Open House</option>
           </select>
-          <textarea id="notes" rows="2" placeholder="Neighborhood, bedrooms, or budget..."></textarea>
+          <textarea id="notes" rows="3" placeholder="Neighborhood, bedrooms, or budget..."></textarea>
           <button type="submit" class="btn">Send Tour Request</button>
         </form>
         <div id="status" class="status"></div>
